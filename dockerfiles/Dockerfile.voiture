@@ -1,0 +1,26 @@
+# ============================================================================
+# Dockerfile - Microservice Voiture
+# Author: Goaichi Mouad
+# GitHub: https://github.com/Mouad2027
+# Description: Build multi-stage pour le microservice Voiture
+# ============================================================================
+
+# =========================================
+# Stage 1: Build - Compilation avec Maven
+# =========================================
+# Utilise Maven pour compiler le projet Java et créer le JAR exécutable
+FROM maven:3.8.4-openjdk-17 AS builder
+WORKDIR /app                                # Répertoire de travail
+COPY ./src ./src                            # Copie du code source
+COPY ./pom.xml .                            # Copie du fichier de configuration Maven
+RUN mvn clean package                       # Compilation et création du JAR
+
+# =========================================
+# Stage 2: Runtime - Exécution avec JDK
+# =========================================
+# Image légère Alpine avec JDK 17 pour exécuter l'application
+FROM openjdk:17-jdk-alpine
+VOLUME /tmp                                 # Volume temporaire pour les fichiers
+ARG JAR_FILE=target/*.jar                   # Argument pour le fichier JAR
+COPY --from=builder /app/${JAR_FILE} voiture-service.jar  # Copie du JAR depuis le stage builder
+ENTRYPOINT ["java","-jar","/voiture-service.jar"]  # Point d'entrée pour démarrer l'application

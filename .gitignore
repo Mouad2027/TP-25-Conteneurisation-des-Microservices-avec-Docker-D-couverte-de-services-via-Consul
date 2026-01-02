@@ -1,0 +1,198 @@
+# ============================================================================
+# .gitignore - Configuration Git
+# Author: Goaichi Mouad
+# GitHub: https://github.com/Mouad2027
+# ============================================================================
+
+# =========================================
+# Java / Maven
+# =========================================
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# =========================================
+# Spring Boot
+# =========================================
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# =========================================
+# IDE - IntelliJ IDEA
+# =========================================
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+.idea_modules/
+
+# =========================================
+# IDE - Eclipse
+# =========================================
+.classpath
+.project
+.settings/
+.metadata/
+bin/
+tmp/
+*.tmp
+*.bak
+*.swp
+*~.nib
+local.properties
+.loadpath
+.recommenders
+
+# =========================================
+# IDE - Visual Studio Code
+# =========================================
+.vscode/
+*.code-workspace
+.history/
+
+# =========================================
+# IDE - NetBeans
+# =========================================
+nbproject/private/
+build/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+
+# =========================================
+# Logs et Fichiers Temporaires
+# =========================================
+*.log
+logs/
+*.log.*
+log/
+temp/
+tmp/
+*.tmp
+
+# =========================================
+# Docker
+# =========================================
+.dockerignore
+
+# =========================================
+# OS - macOS
+# =========================================
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# =========================================
+# OS - Windows
+# =========================================
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# =========================================
+# OS - Linux
+# =========================================
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# =========================================
+# Environnement et Configuration
+# =========================================
+.env
+.env.local
+.env.*.local
+application-local.properties
+application-local.yml
+
+# =========================================
+# Base de Données
+# =========================================
+*.db
+*.sqlite
+*.sqlite3
+
+# =========================================
+# Node.js (si utilisé)
+# =========================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# =========================================
+# Fichiers de Build
+# =========================================
+dist/
+build/
+*.class
+*.so
+*.dll
+
+# =========================================
+# Fichiers de Sauvegarde
+# =========================================
+*.bak
+*.backup
+*~
+*.orig
+
+# =========================================
+# Couverture de Code
+# =========================================
+*.cover
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+coverage/
+
+# =========================================
+# Sécurité
+# =========================================
+*.key
+*.pem
+*.p12
+*.pfx
+*.cer
+*.crt
+secrets/
+credentials/
+
+# =========================================
+# Divers
+# =========================================
+.cache/
+.gradle/
+gradle-app.setting
+!gradle-wrapper.jar

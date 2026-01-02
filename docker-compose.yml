@@ -1,0 +1,146 @@
+# ============================================================================
+# Docker Compose Configuration - Microservices Architecture
+# Author: Goaichi Mouad
+# GitHub: https://github.com/Mouad2027
+# Description: Architecture microservices avec Docker, Consul et MySQL
+# Services: Gateway, Client, Voiture, Consul, MySQL, phpMyAdmin
+# ============================================================================
+
+version: '3'
+
+services:
+  # =========================================
+  # Service MySQL - Base de données
+  # =========================================
+  # Service de base de données MySQL pour stocker les données
+  # des microservices Client et Voiture
+  mysql:
+    image: mysql:latest                      # Image officielle MySQL
+    container_name: mysql-container1         # Nom du conteneur
+    environment:
+      MYSQL_ROOT_PASSWORD: root              # Mot de passe root MySQL
+    ports:
+      - "3306:3306"                          # Port MySQL exposé
+    networks:
+      - microservices-network                # Réseau Docker partagé
+    volumes:
+      - mysql-data:/var/lib/mysql            # Persistance des données
+
+  # =========================================
+  # Service Consul - Découverte de services
+  # ====================                     # Version spécifique de Consul
+    container_name: consul-container         # Nom du conteneur Consul
+    ports:
+      - "8500:8500"                          # Port pour UI et API Consul
+    networks:
+      - microservices-network                # Réseau Docker partagé
+    command: agent -dev -ui -client=0.0.0.0  # Mode développement avec UI activée
+
+  # =========================================
+  # Service Gateway - Point d'entrée API
+  # =========================================
+  # Service Gateway pour router les requêtes vers les microservices
+  # Enregistré automatiquement dans Consul
+      - microservices-network
+    command: agent -dev -ui -client=0.0.0.0
+              # Contexte de build du Gateway
+    container_name: gateway-container        # Nom du conteneur Gateway
+    ports:
+      - "8888:8888"                          # Port exposé du Gateway
+    depends_on:
+      - mysql                                # Attend MySQL
+      - consul                               # Attend Consul
+    networks:
+      - microservices-network                # Réseau Docker partagé
+    environment:
+      SPRING_CLOUD_CONSUL_HOST: consul       # Hôte Consul pour l'enregistrement
+      SPRING_CLOUD_CONSUL_PORT: 8500         # Port Consul
+      SPRING_CLOUD_CONSUL_DISCOVERY_ENABLED: 'true'  # Active la découverte de services
+
+  # =========================================
+  # Service Client - Microservice Client
+  # =========================================
+  # Microservice de gestion de               # Contexte de build du service Client
+    container_name: client-container         # Nom du conteneur Client
+    ports:
+      - "8088:8088"                          # Port exposé du service Client
+    depends_on:
+      - mysql                                # Attend MySQL
+      - consul                               # Attend Consul
+      - gateway-service                      # Attend Gateway
+    networks:
+      - microservices-network                # Réseau Docker partagé
+    environment:
+      SPRING_CLOUD_CONSUL_HOST: consul       # Hôte Consul pour l'enregistrement
+      SPRING_CLOUD_CONSUL_PORT: 8500         # Port Consul
+      SPRING_CLOUD_CONSUL_DISCOVERY_ENABLED: 'true'  # Active la découverte de services
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/Micro_ClientDB?createDatabaseIfNotExist=true  # URL de la base de données avec création automatique
+      SPRING_DATASOURCE_USERNAME: root       # Utilisateur MySQL
+      SPRING_DATASOURCE_PASSWORD: root       # Mot de passe MySQL
+
+  # =========================================
+  # Service Voiture - Microservice Voiture
+  # =========================================
+  # Microservice de gestion des              # Contexte de build du service Voiture
+    container_name: voiture-container        # Nom du conteneur Voiture
+    ports:
+      - "8089:8089"                          # Port exposé du service Voiture
+    depends_on:
+      - mysql                                # Attend MySQL
+      - consul                               # Attend Consul
+      - gateway-service                      # Attend Gateway
+    networks:
+      - microservices-network                # Réseau Docker partagé
+    environment:
+      SPRING_CLOUD_CONSUL_HOST: consul       # Hôte Consul pour l'enregistrement
+      SPRING_CLOUD_CONSUL_PORT: 8500         # Port Consul
+      SPRING_CLOUD_CONSUL_DISCOVERY_ENABLED: 'true'  # Active la découverte de services
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/Micro_VoitureDB?createDatabaseIfNotExist=true  # URL de la base de données avec création automatique
+      SPRING_DATASOURCE_USERNAME: root       # Utilisateur MySQL
+      SPRING_DATASOURCE_PASSWORD: root       # Mot de passe MySQL
+
+  # =========================================
+  # Service phpMyAdmin - Interface web MySQL
+  # =========================================
+  # Interface web pour gérer les bases de données MySQL
+  # Accessible sur http://localhost:8081
+      - gateway-service
+    networks:             # Image officielle phpMyAdmin
+    container_name: phpmyadmin-container     # Nom du conteneur phpMyAdmin
+    environment:
+      PMA_HOST: mysql                        # Hôte MySQL à gérer
+      PMA_PORT: 3306                         # Port MySQL
+      MYSQL_ROOT_PASSWORD: root              # Mot de passe root MySQL
+    ports:
+      - "8081:80"                            # Port phpMyAdmin exposé
+    depends_on:
+      - mysql                                # Attend MySQL
+    networks:
+      - microservices-network                # Réseau Docker partagé
+
+# =========================================
+# Configuration des réseaux
+# =========================================
+# Réseau bridge pour la communication entre les conteneurs
+networks:
+  microservices-network:
+    driver: bridge                           # Driver réseau bridge
+
+# =========================================
+# Configuration des volumes
+# =========================================
+# Volume pour la persistance des données MySQL
+volumes:
+  mysql-data:                                # Volume pour les données MySQL
+      - "8081:80"
+    depends_on:
+      - mysql
+    networks:
+      - microservices-network
+
+networks:
+  microservices-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
